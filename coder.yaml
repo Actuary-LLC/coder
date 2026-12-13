@@ -18,6 +18,7 @@ services:
     user: "1000:131" #groupid needs to be the host's docker group
     networks:
       reverse-proxy:
+      aisix:
       #ipv6:
     ports:
       - "7080:7080"
