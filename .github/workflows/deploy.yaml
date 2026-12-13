@@ -33,6 +33,13 @@ jobs:
       CODER_OAUTH2_GITHUB_CLIENT_SECRET: "${{ secrets.CODER_OAUTH2_GITHUB_CLIENT_SECRET }}"
       CODER_PG_CONNECTION_URL: "postgresql://${{ vars.POSTGRES_USER }}:${{ secrets.POSTGRES_PASSWORD }}@192.168.2.2:${{ vars.POSTGRES_PORT }}/${{ vars.POSTGRES_DATABASE }}?sslmode=disable"
     steps:
+      - name: Ensure aisix overlay network
+        # External to this stack (shared with the aisix gateway); must be
+        # --attachable so plain containers can join it. Idempotent — the aisix
+        # Deploy workflow creates it too; this keeps coder deploys
+        # self-sufficient on a fresh host.
+        run: |
+          docker network inspect aisix >/dev/null 2>&1 || docker network create -d overlay --attachable aisix
       - name: deploy service
         run: |
           docker stack deploy -c coder.yaml coder

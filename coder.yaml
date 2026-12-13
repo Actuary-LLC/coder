@@ -2,6 +2,13 @@ version: "3.9"
 networks:
   reverse-proxy:
     external: true
+  # AISIX gateway overlay (external, attachable): lets the Coder service reach
+  # the AI gateway at http://aisix_main:4000 (Coder Agents / any server-side AI)
+  # without published ports or DNS hairpin NAT. Created by the aisix Deploy
+  # workflow ("Ensure overlay networks"); on a fresh host run
+  # `docker network create -d overlay --attachable aisix`.
+  aisix:
+    external: true
   #ipv6: #created via docker network create --ipv6 --subnet 2600:1700:85d0:4320::/64 ipv6-network
   #  driver: overlay
   #  external: true
@@ -11,6 +18,7 @@ services:
     user: "1000:131" #groupid needs to be the host's docker group
     networks:
       reverse-proxy:
+      aisix:
       #ipv6:
     ports:
       - "7080:7080"
